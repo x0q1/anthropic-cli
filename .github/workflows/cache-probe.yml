@@ -1,0 +1,17 @@
+name: cache-probe
+on:
+  push:
+  pull_request:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache@a7833574556fa59680c1b7cb190c1735db73ebf0
+        with:
+          path: cache-data
+          key: probe-${{ github.event_name }}-${{ github.run_id }}
+          restore-keys: probe-
+      - run: |
+          mkdir -p cache-data
+          if [ -f cache-data/marker ]; then echo "RESTORED: $(cat cache-data/marker)"; else echo "MISS"; fi
+          echo "${GITHUB_EVENT_NAME} ${GITHUB_REF} ${GITHUB_RUN_ID}" > cache-data/marker
