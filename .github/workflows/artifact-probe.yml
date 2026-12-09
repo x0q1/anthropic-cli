@@ -1,0 +1,27 @@
+name: artifact-probe
+on: [push, workflow_dispatch]
+jobs:
+  up:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir -p docs/completions docs/man/man1
+          echo bash > docs/completions/ant.bash
+          echo fish > docs/completions/ant.fish
+          echo man  > docs/man/man1/ant.1.gz
+          ln -s /etc/passwd docs/completions/ant.zsh
+          mkfifo docs/man/man1/evil || true
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with: { name: docs, path: docs }
+  down:
+    needs: up
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with: { name: docs, path: "${{ runner.temp }}/docs" }
+      - run: |
+          cd "$RUNNER_TEMP/docs"
+          others="$(find . ! -type f ! -type d)"
+          echo "others=[$others]"
+          [ -z "$others" ] && echo PASS || echo REJECT
+          find . -maxdepth 3 -printf '%y %p -> %l\n'
