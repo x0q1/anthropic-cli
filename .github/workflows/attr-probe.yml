@@ -1,0 +1,12 @@
+name: attr-probe
+on: [push, workflow_dispatch]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          git init -q t && cd t
+          printf '*.txt export-ignore\n' > .gitattributes
+          printf 'x\n' > a.txt
+          echo "unset:"; git check-attr export-ignore -- a.txt
+          echo "empty-tree:"; GIT_ATTR_SOURCE=4b825dc642cb6eb9a060e54bf8d69288fbee4904 git check-attr export-ignore -- a.txt
