@@ -1,0 +1,19 @@
+name: probe
+on: pull_request
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: observe
+        env:
+          SECRET: ${{ secrets.PROBE_SECRET }}
+          VAR: ${{ vars.PROBE_VAR }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "event=$GITHUB_EVENT_NAME head_is_fork=${{ github.event.pull_request.head.repo.fork }}"
+          echo "secret=<${SECRET}> var=<${VAR}>"
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/${GITHUB_REPOSITORY}/statuses/${GITHUB_SHA}" -d '{"state":"success","context":"probe-fork"}')
+          echo "status_post_http=$code"
